@@ -571,20 +571,50 @@ input:focus-visible {
   background: #151e19;
 }
 
-.streak-threshold label {
+.threshold-label-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.threshold-label-row > label:first-child {
   color: #c7cec8;
   font-size: 10px;
 }
 
-.streak-threshold output {
+.threshold-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--gold);
   font-family: 'DM Mono', monospace;
   font-size: 12px;
   white-space: nowrap;
+}
+
+.threshold-value input {
+  width: 82px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid #39483e;
+  border-radius: 4px;
+  background: #121a15;
+  color: var(--gold);
+  font: inherit;
+  text-align: right;
+}
+
+.threshold-value input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.threshold-equivalent {
+  margin: 0 0 12px;
+  color: #89968c;
+  font-size: 9px;
+  line-height: 1.5;
 }
 
 .streak-threshold input[type="range"] {
@@ -703,6 +733,116 @@ input:focus-visible {
 
 .history-panel {
   margin-top: 17px;
+}
+
+.simulator-panel {
+  margin-top: 17px;
+  padding: 21px;
+}
+
+.simulator-panel .panel-description {
+  margin-top: 10px;
+}
+
+.simulator-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.simulator-controls label {
+  color: #c7cec8;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.simulator-controls input {
+  width: 76px;
+  padding: 8px;
+  border: 1px solid #39483e;
+  border-radius: 4px;
+  background: #121a15;
+  color: #e7e8df;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+}
+
+.simulator-button {
+  padding: 9px 13px;
+  border: 1px solid #8a7952;
+  border-radius: 4px;
+  background: #2b3025;
+  color: #ead9ad;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.simulator-button:hover {
+  background: #383b2d;
+}
+
+.simulator-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.simulator-result {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.simulator-number,
+.simulator-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #39483e;
+  border-radius: 4px;
+  background: #121a15;
+}
+
+.simulator-number > span,
+.simulator-stat > span {
+  color: #9da89f;
+  font-size: 10px;
+}
+
+.simulator-number > span {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.simulator-number strong,
+.simulator-stat strong {
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.simulator-number strong.history-chip {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+}
+
+.simulator-stat strong.is-positive {
+  color: #78cc92;
+}
+
+.simulator-stat strong.is-negative {
+  color: #f0a29b;
 }
 
 .history-heading {
@@ -856,8 +996,18 @@ input:focus-visible {
 
   .table-panel,
   .insights-panel,
-  .history-panel {
+  .history-panel,
+  .simulator-panel {
     padding: 16px;
+  }
+
+  .simulator-result {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .simulator-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .heading-hint {

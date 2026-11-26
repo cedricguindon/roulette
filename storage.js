@@ -31,8 +31,8 @@ export function loadStreakThreshold(storageKey, thresholdType, showStatus) {
     if (savedThreshold === null) return DEFAULT_STREAK_THRESHOLD;
 
     const parsedThreshold = Number(savedThreshold);
-    if (!Number.isFinite(parsedThreshold) || parsedThreshold < 0 || parsedThreshold > 50) {
-      throw new Error(`Saved ${thresholdType} threshold must be between 0% and 50%.`);
+    if (!Number.isFinite(parsedThreshold) || parsedThreshold < 0 || parsedThreshold > 25) {
+      throw new Error(`Saved ${thresholdType} threshold must be between 0% and 25%.`);
     }
 
     return parsedThreshold;

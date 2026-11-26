@@ -48,6 +48,47 @@
         </div>
       </section>
 
+      <section class="panel simulator-panel" aria-labelledby="simulator-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ALGORITHM TEST</p>
+            <h2 id="simulator-heading">Random spin</h2>
+          </div>
+          <div class="simulator-controls">
+            <label for="random-spin-count">Number of rolls</label>
+            <input id="random-spin-count" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric">
+            <button class="simulator-button" id="random-spin-button" type="button">Run random test</button>
+          </div>
+        </div>
+        <p class="panel-description">Generate the selected number of results from 0 to 36. Each is recorded just like a manual spin and updates your session history and cash. Enter 1–1,000 rolls per test.</p>
+        <div class="simulator-result" id="random-spin-result" aria-live="polite">
+          <div class="simulator-number">
+            <span>FINAL RESULT</span>
+            <strong id="random-spin-number">—</strong>
+          </div>
+          <div class="simulator-stat">
+            <span>Rolls tested</span>
+            <strong id="random-spin-count-result">0</strong>
+          </div>
+          <div class="simulator-stat">
+            <span>Wagered</span>
+            <strong id="random-spin-wagered">$0.00</strong>
+          </div>
+          <div class="simulator-stat">
+            <span>Gains</span>
+            <strong id="random-spin-gains">$0.00</strong>
+          </div>
+          <div class="simulator-stat">
+            <span>Losses</span>
+            <strong id="random-spin-losses">$0.00</strong>
+          </div>
+          <div class="simulator-stat">
+            <span>Net</span>
+            <strong id="random-spin-net">$0.00</strong>
+          </div>
+        </div>
+      </section>
+
       <div class="dashboard">
         <section class="panel table-panel" aria-labelledby="table-heading">
           <div class="panel-heading">
@@ -82,16 +123,23 @@
             <span class="cue-key"><i class="cue-swatch column-swatch"></i> Column number at right</span>
           </div>
           <div class="streak-threshold">
-            <label for="streak-threshold-input">
-              Color, parity &amp; range alert threshold
-              <output id="streak-threshold-value" for="streak-threshold-input">2%</output>
-            </label>
-            <input id="streak-threshold-input" type="range" min="0" max="50" step="0.1" value="2">
-            <label for="absent-outcome-threshold-input">
-              Dozens &amp; columns alert threshold
-              <output id="absent-outcome-threshold-value" for="absent-outcome-threshold-input">2%</output>
-            </label>
-            <input id="absent-outcome-threshold-input" type="range" min="0" max="50" step="0.1" value="2">
+            <div class="threshold-label-row">
+              <label for="streak-threshold-input">Color, parity &amp; range alert threshold</label>
+              <label class="threshold-value" for="streak-threshold-value">
+                <input id="streak-threshold-value" type="number" min="0" max="25" step="0.00000001" value="2" inputmode="decimal" aria-label="Color, parity, and range alert threshold percentage" required>
+                <span aria-hidden="true">%</span>
+              </label>
+            </div>
+            <input id="streak-threshold-input" type="range" min="0" max="25" step="0.00000001" value="2">
+            <p class="threshold-equivalent" id="streak-threshold-equivalent" aria-live="polite"></p>
+            <div class="threshold-label-row">
+              <label for="absent-outcome-threshold-input">Dozens &amp; columns alert threshold</label>
+              <label class="threshold-value" for="absent-outcome-threshold-value">
+                <input id="absent-outcome-threshold-value" type="number" min="0" max="25" step="0.00000001" value="2" inputmode="decimal" aria-label="Dozens and columns alert threshold percentage" required>
+                <span aria-hidden="true">%</span>
+              </label>
+            </div>
+            <input id="absent-outcome-threshold-input" type="range" min="0" max="25" step="0.00000001" value="2">
             <div class="bankroll-summary">
               <label class="current-cash-label" for="current-cash-input">
                 Current cash

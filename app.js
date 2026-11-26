@@ -1,12 +1,21 @@
 import * as roulette from './roulette.js';
 import * as storage from './storage.js';
 
+const COLOR_STREAK_PROBABILITY = 18 / 37;
 const numberGrid = document.querySelector('#number-grid');
 const historyList = document.querySelector('#history-list');
 const statGroups = document.querySelector('#stat-groups');
 const spinCount = document.querySelector('#spin-count');
 const undoButton = document.querySelector('#undo-button');
 const clearButton = document.querySelector('#clear-button');
+const randomSpinButton = document.querySelector('#random-spin-button');
+const randomSpinCountInput = document.querySelector('#random-spin-count');
+const randomSpinNumber = document.querySelector('#random-spin-number');
+const randomSpinCountResult = document.querySelector('#random-spin-count-result');
+const randomSpinWagered = document.querySelector('#random-spin-wagered');
+const randomSpinGains = document.querySelector('#random-spin-gains');
+const randomSpinLosses = document.querySelector('#random-spin-losses');
+const randomSpinNet = document.querySelector('#random-spin-net');
 const streakDisplays = {
   color: {
     current: document.querySelector('#color-streak'),
@@ -75,6 +84,7 @@ const absentOutcomeDisplays = {
 };
 const streakThresholdInput = document.querySelector('#streak-threshold-input');
 const streakThresholdValue = document.querySelector('#streak-threshold-value');
+const streakThresholdEquivalent = document.querySelector('#streak-threshold-equivalent');
 const absentOutcomeThresholdInput = document.querySelector('#absent-outcome-threshold-input');
 const absentOutcomeThresholdValue = document.querySelector('#absent-outcome-threshold-value');
 const currentCashInput = document.querySelector('#current-cash-input');
@@ -158,6 +168,7 @@ function addNumber(number) {
   saveHistory();
   saveLedger();
   render();
+  return settlement;
 }
 
 function renderStats() {
@@ -249,10 +260,6 @@ function getStreak(history, getOutcome) {
 
 function getAlternatingStreak(numbers, getOutcome) {
   return roulette.getAlternatingStreak(numbers, getOutcome);
-}
-
-function getOutcomeAfterSpin(number, getOutcome) {
-  return roulette.getOutcomeAfterSpin(number, getOutcome, history);
 }
 
 function getProgressionStep(streakLength, getOutcomeProbability, progressionLength, threshold) {
@@ -446,7 +453,7 @@ function renderStreakProbability() {
   renderStreakGroup(
       streakDisplays.color,
       getStreak(history, colorOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (color, length) => {
         const colorLabel = color[0].toUpperCase() + color.slice(1);
         return `${length} ${colorLabel}${length === 1 ? '' : 's'} in a row`;
@@ -454,75 +461,88 @@ function renderStreakProbability() {
       (color) => color === 'red' ? 'Black' : 'Red',
       getNoActiveStreakMessage('color', 'Add a spin to start tracking a color streak.'),
       streakThreshold,
-      (color) => (number) => getOutcomeAfterSpin(number, colorOutcome) === (color === 'red' ? 'black' : 'red'),
+      (color) => (number) => colorOutcome(number) === (color === 'red' ? 'black' : 'red'),
       (color) => color === 'red' ? 'black' : 'red',
   );
   renderStreakGroup(
       streakDisplays.parity,
       getStreak(history, parityOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (parity, length) => `${length} ${parity === 'odd' ? 'Odd' : 'Even'} result${length === 1 ? '' : 's'} in a row`,
       (parity) => parity === 'odd' ? 'Even' : 'Odd',
       getNoActiveStreakMessage('parity', 'Add a spin to start tracking an odd/even streak.'),
       streakThreshold,
-      (parity) => (number) => getOutcomeAfterSpin(number, parityOutcome) === (parity === 'odd' ? 'even' : 'odd'),
+      (parity) => (number) => parityOutcome(number) === (parity === 'odd' ? 'even' : 'odd'),
       (parity) => parity === 'odd' ? 'even' : 'odd',
   );
   renderStreakGroup(
       streakDisplays.range,
       getStreak(history, rangeOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (range, length) => `${length} ${range === 'low' ? 'Low' : 'High'} result${length === 1 ? '' : 's'} in a row`,
       (range) => range === 'low' ? 'High' : 'Low',
       getNoActiveStreakMessage('range', 'Add a spin to start tracking a low/high streak.'),
       streakThreshold,
-      (range) => (number) => getOutcomeAfterSpin(number, rangeOutcome) === (range === 'low' ? 'high' : 'low'),
+      (range) => (number) => rangeOutcome(number) === (range === 'low' ? 'high' : 'low'),
       (range) => range === 'low' ? 'high' : 'low',
   );
   renderStreakGroup(
       streakDisplays.alternatingColor,
       getAlternatingStreak(history, colorOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (color, length) => `${length} alternating Red/Black results ending in ${color === 'red' ? 'Red' : 'Black'}`,
       (color) => color === 'red' ? 'Red' : 'Black',
       'Add at least two spins to start tracking alternating colors.',
       streakThreshold,
-      (color) => (number) => getOutcomeAfterSpin(number, colorOutcome) === color,
+      (color) => (number) => colorOutcome(number) === color,
   );
   renderStreakGroup(
       streakDisplays.alternatingParity,
       getAlternatingStreak(history, parityOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (parity, length) => `${length} alternating Odd/Even results ending in ${parity === 'odd' ? 'Odd' : 'Even'}`,
       (parity) => parity === 'odd' ? 'Odd' : 'Even',
       'Add at least two spins to start tracking alternating parity.',
       streakThreshold,
-      (parity) => (number) => getOutcomeAfterSpin(number, parityOutcome) === parity,
+      (parity) => (number) => parityOutcome(number) === parity,
   );
   renderStreakGroup(
       streakDisplays.alternatingRange,
       getAlternatingStreak(history, rangeOutcome),
-      () => 18 / 37,
+      () => COLOR_STREAK_PROBABILITY,
       (range, length) => `${length} alternating Low/High results ending in ${range === 'low' ? 'Low' : 'High'}`,
       (range) => range === 'low' ? 'Low' : 'High',
       'Add at least two spins to start tracking alternating range.',
       streakThreshold,
-      (range) => (number) => getOutcomeAfterSpin(number, rangeOutcome) === range,
+      (range) => (number) => rangeOutcome(number) === range,
   );
   renderAbsentOutcomeGroup(absentOutcomeDisplays.dozen);
   renderAbsentOutcomeGroup(absentOutcomeDisplays.column);
   getSettledBetAmounts();
 
   streakThresholdInput.value = String(streakThreshold);
-  streakThresholdValue.value = `${streakThreshold}%`;
-  streakThresholdValue.textContent = `${streakThreshold}%`;
+  streakThresholdValue.value = formatThreshold(streakThreshold);
+  streakThresholdEquivalent.textContent = streakThreshold === 0
+    ? 'No streak length falls below a 0% threshold.'
+    : `Alert when the next spin would make it ${getStreakThresholdEquivalent(streakThreshold)} in a row.`;
   absentOutcomeThresholdInput.value = String(absentOutcomeThreshold);
-  absentOutcomeThresholdValue.value = `${absentOutcomeThreshold}%`;
-  absentOutcomeThresholdValue.textContent = `${absentOutcomeThreshold}%`;
+  absentOutcomeThresholdValue.value = formatThreshold(absentOutcomeThreshold);
   currentCashInput.value = String((ledger.cashCents / 100).toFixed(2));
   totalWageredValue.textContent = formatCurrency(ledger.totalWageredCents / 100, true);
   gainsValue.textContent = formatCurrency(ledger.gainsCents / 100, true);
   lossesValue.textContent = formatCurrency(ledger.lossesCents / 100, true);
+}
+
+function formatThreshold(threshold) {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(threshold);
+}
+
+function getStreakThresholdEquivalent(threshold) {
+  let length = 1;
+  while (COLOR_STREAK_PROBABILITY ** length * 100 >= threshold) {
+    length += 1;
+  }
+  return length;
 }
 
 function render() {
@@ -536,14 +556,50 @@ function render() {
 
 streakThresholdInput.addEventListener('input', () => {
   streakThreshold = Number(streakThresholdInput.value);
+  streakThresholdValue.value = formatThreshold(streakThreshold);
   saveStreakThreshold(storage.STORAGE_KEYS.streakThreshold, streakThreshold, 'streak');
   renderStreakProbability();
 });
 
 absentOutcomeThresholdInput.addEventListener('input', () => {
   absentOutcomeThreshold = Number(absentOutcomeThresholdInput.value);
+  absentOutcomeThresholdValue.value = formatThreshold(absentOutcomeThreshold);
   saveStreakThreshold(storage.STORAGE_KEYS.absentOutcomeThreshold, absentOutcomeThreshold, 'dozen/column');
   renderStreakProbability();
+});
+
+function updateThresholdFromInput(input, slider, thresholdType, storageKey, setThreshold) {
+  if (!input.reportValidity()) {
+    showStatus(`Enter a ${thresholdType} threshold from 0% to 25% with up to eight decimal places.`);
+    input.value = formatThreshold(Number(slider.value));
+    return;
+  }
+
+  const threshold = Number(input.value);
+  setThreshold(threshold);
+  slider.value = String(threshold);
+  saveStreakThreshold(storageKey, threshold, thresholdType);
+  renderStreakProbability();
+}
+
+streakThresholdValue.addEventListener('change', () => {
+  updateThresholdFromInput(
+    streakThresholdValue,
+    streakThresholdInput,
+    'streak',
+    storage.STORAGE_KEYS.streakThreshold,
+    (threshold) => { streakThreshold = threshold; },
+  );
+});
+
+absentOutcomeThresholdValue.addEventListener('change', () => {
+  updateThresholdFromInput(
+    absentOutcomeThresholdValue,
+    absentOutcomeThresholdInput,
+    'dozen/column',
+    storage.STORAGE_KEYS.absentOutcomeThreshold,
+    (threshold) => { absentOutcomeThreshold = threshold; },
+  );
 });
 
 currentCashInput.addEventListener('change', () => {
@@ -560,6 +616,36 @@ currentCashInput.addEventListener('change', () => {
 document.querySelector('#roulette-board').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-number]');
   if (button) addNumber(Number(button.dataset.number));
+});
+
+randomSpinButton.addEventListener('click', () => {
+  if (!randomSpinCountInput.reportValidity()) {
+    showStatus('Enter a whole number of rolls from 1 to 1,000.');
+    return;
+  }
+
+  const rollCount = Number(randomSpinCountInput.value);
+  const totals = { wageredCents: 0, gainsCents: 0, lossesCents: 0 };
+  let finalNumber;
+  for (let index = 0; index < rollCount; index += 1) {
+    finalNumber = Math.floor(Math.random() * 37);
+    const settlement = addNumber(finalNumber);
+    if (!settlement) return;
+    totals.wageredCents += settlement.wageredCents;
+    totals.gainsCents += settlement.gainsCents;
+    totals.lossesCents += settlement.lossesCents;
+  }
+
+  const netCents = totals.gainsCents - totals.lossesCents;
+  randomSpinNumber.textContent = String(finalNumber);
+  randomSpinNumber.className = `history-chip ${getColor(finalNumber)}`;
+  randomSpinCountResult.textContent = String(rollCount);
+  randomSpinWagered.textContent = formatCurrency(totals.wageredCents / 100, true);
+  randomSpinGains.textContent = formatCurrency(totals.gainsCents / 100, true);
+  randomSpinLosses.textContent = formatCurrency(totals.lossesCents / 100, true);
+  randomSpinNet.textContent = formatCurrency(netCents / 100, true);
+  randomSpinNet.classList.toggle('is-positive', netCents > 0);
+  randomSpinNet.classList.toggle('is-negative', netCents < 0);
 });
 
 undoButton.addEventListener('click', () => {
